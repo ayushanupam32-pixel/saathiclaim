@@ -95,7 +95,8 @@ export function parseDocument(raw: string[], masked: string[], victimName = ""):
     extras.credits = table.filter((r) => /salary|wages|payout|\bcr\b|credit/i.test(r.text)).map((r) => ({ date: r.date, amount: r.amounts[0], line: r.line }));
     each(/jan dhan|pmjdy/i, (_, i) => { if (/rupay/i.test(all)) add("hasRupayJanDhan", true, i); });
     each(/open(ed|ing)/i, (l, i) => { const d = datesIn(l)[0]; if (d) add("janDhanAfterAug2018", d > "2018-08-28", i); });
-    const last = table.at(-1);
+    // The newest date wins, not the lowest row, so a statement printed newest first is read correctly too.
+    const last = table.reduce<(typeof table)[number] | undefined>((best, r) => (!best || r.date >= best.date ? r : best), undefined);
     if (last && last.amounts.length > 1) add("bankBalance", last.amounts.at(-1)!, last.line);
   }
 

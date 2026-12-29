@@ -110,3 +110,9 @@ describe("saving and sharing", () => {
   });
   it("reads common date formats", () => expect(datesIn("28/11/2026, 5-1-2027 and 3 March 2026; 31/02/2026")).toEqual(["2026-11-28", "2027-01-05", "2026-03-03"]));
 });
+
+it("the bank balance comes from the newest entry, whatever order the rows are in", () => {
+  const rows = ["SAMPLE BANK Passbook", "Date Particulars Withdrawal Deposit Balance", "15/11/2026 ATM CASH WDL 16,000.00 27,850.00", "07/11/2026 SALARY OCT 19,500.00 43,850.00"];
+  const doc = processLines("p", "p.jpg", rows.map((text) => ({ text })), 90, [], "");
+  expect(doc.parsed.found.find((f) => f.fact === "bankBalance")?.value).toBe(27850);
+});

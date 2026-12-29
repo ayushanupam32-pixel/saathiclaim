@@ -235,7 +235,7 @@ The AI connection is built but has not been tested with a live key. The default 
 
 ## Testing
 
-32 unit tests and 22 browser tests.
+40 unit tests and 25 browser tests.
 
 ```bash
 npm test             # rules, documents, safety, random cases

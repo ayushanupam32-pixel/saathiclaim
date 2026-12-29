@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openSample, ready, toResults, watch } from "./helpers";
 
@@ -184,4 +184,36 @@ test("a photo from the device is read, and the plan puts dated claims first", as
   await toResults(page, "meera");
   await page.getByRole("link", { name: "Make my plan" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Go to:" }).first()).toContainText("RuPay");
+});
+
+test("a tilted photo of a passbook printed in boxes is read", async ({ page }) => {
+  const done = watch(page);
+  await page.goto("/case/papers");
+  await page.getByLabel("Choose photos").setInputFiles("tests/fixtures/boxed-passbook.jpg");
+  await expect(page.getByRole("link", { name: "Next: check the facts" })).toBeVisible({ timeout: 30_000 });
+  const c = await page.evaluate(() => JSON.parse(sessionStorage.getItem("saathiclaim.case")!));
+  expect(c.docs[0].parsed.kind).toBe("passbook");
+  expect(c.facts).toMatchObject({ bankBalance: 49600, hasRupayJanDhan: true });
+  const text: string = c.docs[0].masked.join("\n");
+  for (const row of [/01\/06\/2026 PMSBY.* 20\.00/, /01\/06\/2026 PMJJBY.* 436\.00/, /24\/11\/2026 POS RUPAY/]) expect(text).toMatch(row);
+  expect(text.match(/^\W*\d\d\/\d\d\/2026 /gm)).toHaveLength(17);
+  done();
+});
+
+test.describe("photo reader trouble", () => {
+  test.use({ serviceWorkers: "block" });
+  const add = async (page: Page) => { await page.goto("/case/papers"); await page.getByLabel("Choose photos").setInputFiles("public/samples/meera-fir.png"); };
+  test("a dropped download is tried again", async ({ page, context }) => {
+    let calls = 0;
+    await context.route("**/ocr/lang/eng*", (r) => (calls++ === 0 ? r.abort() : r.continue()));
+    await add(page);
+    await expect(page.getByRole("link", { name: "Next: check the facts" })).toBeVisible({ timeout: 30_000 });
+    expect(calls).toBe(2);
+  });
+  test("a download that keeps failing ends with a message, not a frozen page", async ({ page, context }) => {
+    await context.route("**/ocr/lang/eng*", (r) => r.abort());
+    await add(page);
+    await expect(page.getByText("We couldn't read these")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByLabel("Choose photos")).toBeAttached();
+  });
 });
