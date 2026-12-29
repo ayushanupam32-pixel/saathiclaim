@@ -1,0 +1,26 @@
+# Runs every morning (06:00 in India). Opens a pull request with the new status when
+# something differs, so a person decides. It never changes a rule and never sees family data.
+name: Check official sources
+on:
+  schedule: [{ cron: "30 0 * * *" }]
+  workflow_dispatch:
+permissions: { contents: write, pull-requests: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - id: check
+        run: npm run sources:check
+        continue-on-error: true
+      - if: steps.check.outcome == 'failure'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git config user.name "source-check" && git config user.email "actions@users.noreply.github.com"
+          git switch -c "source-check-$(date +%F)"
+          git add data/source-status.json && git commit -m "An official page changed"
+          git push -u origin HEAD
+          gh pr create --title "An official page changed: review the rules" --body "Read each source marked changed in data/source-status.json. Update src/lib/rules if needed, then run npm run sources:approve -- <id>."

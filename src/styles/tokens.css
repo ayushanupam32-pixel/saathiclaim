@@ -1,0 +1,51 @@
+/*
+ * DESIGN TOKENS: the one place to restyle SaathiClaim.
+ * Components only use the names below (bg-surface, text-muted, rounded-card...), never raw colours.
+ * Idea: a road from a rainy night to sunrise. Night and deep teal for the story, warm paper for the work,
+ * slate teal for actions, sage green for money and trust, amber for dates and what needs attention.
+ */
+:root {
+  /* Paper and ink */
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --ink: #1f2937;
+  --muted: #4b5563;
+  --line: #e5e7eb;
+  --field: #7b8494;
+  /* Actions */
+  --primary: #0f4c5c;
+  --primary-strong: #0a3642;
+  --on-primary: #ffffff;
+  --soft: #e3eef0;
+  /* Money and trust */
+  --trust: #1f6e58;
+  --trust-soft: #e2f0ea;
+  /* Amber: always with --on-mark text on it; as text only when large and on a dark colour */
+  --mark: #c97a1a;
+  --on-mark: #111827;
+  /* The road's centre line, lit up. Decoration only, never text */
+  --gold: #f29a30;
+  /* The road: night, dusk, sunrise */
+  --night: #111827;
+  --deep: #0a3642;
+  --on-deep: #faf9f6;
+  --deep-line: #2a5461;
+  --dawn: #fdf4e7;
+  /* Messages */
+  --warn: #8a4f0b;
+  --warn-soft: #fbeed9;
+  --danger: #b42318;
+  --danger-soft: #fbe9e7;
+  /* Shape and layout */
+  --radius: 20px;
+  --radius-control: 12px;
+  --radius-panel: clamp(24px, 3vw, 44px);
+  --page: 76rem;
+  /* Motion: "settle" for things arriving, "carry" for things changing. Mirrored in src/lib/motion.ts */
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --carry: cubic-bezier(0.65, 0, 0.35, 1);
+  --quick: 160ms;
+  --calm: 420ms;
+  --slow: 900ms;
+  --stagger: 80ms;
+}
